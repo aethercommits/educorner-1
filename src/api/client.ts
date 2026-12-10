@@ -343,6 +343,14 @@ export const api = {
     if (url === '/auth/register-school') {
       const code = body.school_code.toLowerCase();
       if (db.schools.some((s) => s.school_code === code)) fail(409, 'School code already taken');
+      const chosenPlan = db.plans.find((p) => p.slug === (body.subscription_plan_slug || 'free_trial'));
+      if (!chosenPlan) fail(400, 'Invalid subscription plan');
+      if (chosenPlan.price_monthly > 0) {
+        if (!['upi', 'google_pay'].includes(body.payment?.method)) fail(402, 'Payment is required for the selected plan');
+        if (body.payment.method === 'upi' && !/^[\w.-]{2,256}@[a-zA-Z]{2,64}$/.test(body.payment.upi_id || '')) {
+          fail(400, 'Enter a valid UPI ID (e.g. name@okaxis)');
+        }
+      }
       const schoolId = uid('sch');
       const vToken = uid('ver');
       const defaultDomain = `${code}.educorner.app`;
@@ -383,8 +391,24 @@ export const api = {
       };
       db.schools.push(school);
       db.users.push(adminUser);
+      let receipt: string | null = null;
+      if (chosenPlan.price_monthly > 0) {
+        receipt = `RCPT-${Date.now().toString(36).toUpperCase()}`;
+        db.payments.unshift({
+          id: uid('pay'),
+          school_id: schoolId,
+          receipt_number: receipt,
+          amount: chosenPlan.price_monthly,
+          method: body.payment.method,
+          payer: body.payment.method === 'upi' ? body.payment.upi_id : 'Google Pay',
+          purpose: `${chosenPlan.name} subscription`,
+          status: 'paid',
+          created_at: new Date().toISOString(),
+        });
+      }
       saveDB(db);
       return ok({
+        receipt_number: receipt,
         school_id: schoolId,
         school_code: code,
         official_admin_email: adminEmail,
@@ -428,6 +452,43 @@ export const api = {
 
     if (!u) fail(401, 'Authentication required');
     const sid = u.school_id;
+
+    if (url === '/account/delete') {
+      if (u.password !== body?.password) fail(401, 'Incorrect password');
+      if (u.role === 'super_admin') fail(403, 'Platform Super Admin account cannot be deleted');
+      if (u.role === 'school_admin') {
+        const otherAdmins = db.users.filter((x) => x.school_id === sid && x.role === 'school_admin' && x.id !== u.id);
+        if (otherAdmins.length === 0) {
+          fail(409, 'You are the only administrator of this school. Remove the school instead, or add another admin first.');
+        }
+      }
+      db.users = db.users.filter((x) => x.id !== u.id);
+      db.students = db.students.filter((s) => s.user_id !== u.id);
+      db.notifications = db.notifications.filter((n) => n.user_id !== u.id);
+      db.auditLogs.unshift({ id: uid('log'), school_id: sid, actor: u.email, action: 'account.deleted', resource_type: 'user', created_at: new Date().toISOString() });
+      saveDB(db);
+      return ok({ deleted: true });
+    }
+
+    if (url === '/school/delete') {
+      if (u.role !== 'school_admin') fail(403, 'Only the school administrator can remove the school');
+      if (u.password !== body?.password) fail(401, 'Incorrect password');
+      const school = db.schools.find((s) => s.id === sid);
+      if (!school) fail(404, 'School not found');
+      if ((body?.confirm_code || '').toLowerCase() !== school.school_code) fail(400, 'School code confirmation does not match');
+      const scoped: (keyof StaticDB)[] = [
+        'classes', 'subjects', 'students', 'tasks', 'submissions', 'attendance', 'exams', 'marks', 'certificates',
+        'timetable', 'calendar', 'resources', 'notices', 'messages', 'notifications', 'fees', 'payments',
+        'libraryBooks', 'libraryIssues', 'transportRoutes', 'transportAssignments', 'visitors', 'inquiries', 'auditLogs',
+      ];
+      scoped.forEach((key) => {
+        (db as any)[key] = ((db as any)[key] as any[]).filter((row) => row.school_id !== sid);
+      });
+      db.users = db.users.filter((x) => x.school_id !== sid);
+      db.schools = db.schools.filter((s) => s.id !== sid);
+      saveDB(db);
+      return ok({ deleted: true, school_code: school.school_code });
+    }
 
     if (url === '/school/users') {
       const s = db.schools.find((x) => x.id === sid);

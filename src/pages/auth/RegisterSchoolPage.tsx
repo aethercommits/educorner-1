@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, ArrowLeft, Building2, Shield } from 'lucide-react';
 import { api } from '@/api/client';
 import { Badge, Button, Card, Input, Select } from '@/components/ui/primitives';
+import { PaymentStep, type PaymentDetails } from './PaymentStep';
 
 export function RegisterSchoolPage() {
   const navigate = useNavigate();
@@ -29,20 +30,25 @@ export function RegisterSchoolPage() {
   const [registered, setRegistered] = useState<any>(null);
   const [verifying, setVerifying] = useState(false);
   const [verifiedData, setVerifiedData] = useState<any>(null);
+  const [step, setStep] = useState<'details' | 'payment'>('details');
+
 
   const { data: bootstrap } = useQuery({
     queryKey: ['bootstrap-status'],
     queryFn: async () => (await api.get('/auth/bootstrap-status')).data,
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const selectedPlan = (bootstrap?.plans || []).find((p: any) => p.slug === form.subscription_plan_slug);
+  const requiresPayment = !!selectedPlan && selectedPlan.price_monthly > 0;
+
+  const register = async (payment?: PaymentDetails) => {
     setError('');
     setSubmitting(true);
     try {
       const { data } = await api.post('/auth/register-school', {
         ...form,
         student_capacity: Number(form.student_capacity),
+        payment,
       });
       setRegistered(data);
     } catch (err: any) {
@@ -50,6 +56,16 @@ export function RegisterSchoolPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (requiresPayment) {
+      setError('');
+      setStep('payment');
+      return;
+    }
+    register();
   };
 
   const handleVerifyNow = async () => {
@@ -108,6 +124,7 @@ export function RegisterSchoolPage() {
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-sm">
               <p><b>School Code:</b> {registered.school_code}</p>
               <p><b>Official Admin Email:</b> {registered.official_admin_email}</p>
+              {registered.receipt_number && <p><b>Payment Receipt:</b> {registered.receipt_number} <Badge tone="green">Paid</Badge></p>}
               <p><b>Status:</b> <Badge tone="amber">{registered.status}</Badge></p>
             </div>
             {registered.verification_token ? (
@@ -125,6 +142,18 @@ export function RegisterSchoolPage() {
               </p>
             )}
           </Card>
+        ) : step === 'payment' && requiresPayment ? (
+          <PaymentStep
+            plan={selectedPlan}
+            schoolName={form.school_name}
+            submitting={submitting}
+            error={error}
+            onBack={() => {
+              setError('');
+              setStep('details');
+            }}
+            onPay={register}
+          />
         ) : (
           <Card className="p-7 sm:p-9">
             <div className="flex items-center gap-3 mb-6">
@@ -230,7 +259,7 @@ export function RegisterSchoolPage() {
               </div>
 
               <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-                {submitting ? 'Provisioning Isolated School Workspace...' : 'Create School Workspace'}
+                {submitting ? 'Provisioning Isolated School Workspace...' : requiresPayment ? 'Continue to Payment' : 'Create School Workspace'}
               </Button>
             </form>
           </Card>
