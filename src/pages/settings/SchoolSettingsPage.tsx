@@ -5,6 +5,7 @@ import { api } from '@/api/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge, Button, Card, CardContent, CardHeader, Input, Select } from '@/components/ui/primitives';
 import { formatDate } from '@/lib/utils';
+import { DangerZone } from './DangerZone';
 
 export function SchoolSettingsPage() {
   const { refreshMe } = useAuth();
@@ -184,6 +185,8 @@ export function SchoolSettingsPage() {
           </table>
         </CardContent>
       </Card>
+
+      <DangerZone />
     </div>
   );
 }
