@@ -175,57 +175,57 @@ export function RegisterSchoolPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">School Name *</label>
-                  <Input required value={form.school_name} onChange={(e) => setForm({ ...form, school_name: e.target.value })} placeholder="Green Valley International School" />
+                  <label htmlFor="reg-school-name" className="block text-xs font-semibold text-slate-700 mb-1">School Name *</label>
+                  <Input id="reg-school-name" required value={form.school_name} onChange={(e) => setForm({ ...form, school_name: e.target.value })} placeholder="Green Valley International School" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Unique School Code *</label>
-                  <Input required value={form.school_code} onChange={(e) => setForm({ ...form, school_code: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '') })} placeholder="greenvalley" />
+                  <label htmlFor="reg-unique-school-code" className="block text-xs font-semibold text-slate-700 mb-1">Unique School Code *</label>
+                  <Input id="reg-unique-school-code" required value={form.school_code} onChange={(e) => setForm({ ...form, school_code: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '') })} placeholder="greenvalley" />
                   <p className="text-[11px] text-slate-400 mt-1">Emails will be provisioned as user@{form.school_code || 'code'}.educorner.app</p>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Principal Name *</label>
-                  <Input required value={form.principal_name} onChange={(e) => setForm({ ...form, principal_name: e.target.value })} />
+                  <label htmlFor="reg-principal-name" className="block text-xs font-semibold text-slate-700 mb-1">Principal Name *</label>
+                  <Input id="reg-principal-name" required value={form.principal_name} onChange={(e) => setForm({ ...form, principal_name: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Administrator Name *</label>
-                  <Input required value={form.admin_name} onChange={(e) => setForm({ ...form, admin_name: e.target.value })} />
+                  <label htmlFor="reg-administrator-name" className="block text-xs font-semibold text-slate-700 mb-1">Administrator Name *</label>
+                  <Input id="reg-administrator-name" required value={form.admin_name} onChange={(e) => setForm({ ...form, admin_name: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Official Contact Email *</label>
-                  <Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                  <label htmlFor="reg-official-contact-email" className="block text-xs font-semibold text-slate-700 mb-1">Official Contact Email *</label>
+                  <Input id="reg-official-contact-email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
-                  <Input required value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+                  <label htmlFor="reg-mobile-number" className="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                  <Input id="reg-mobile-number" required value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Campus Address *</label>
-                  <Input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                  <label htmlFor="reg-campus-address" className="block text-xs font-semibold text-slate-700 mb-1">Campus Address *</label>
+                  <Input id="reg-campus-address" required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Country *</label>
-                  <Input required value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
+                  <label htmlFor="reg-country" className="block text-xs font-semibold text-slate-700 mb-1">Country *</label>
+                  <Input id="reg-country" required value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">State / Province *</label>
-                  <Input required value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+                  <label htmlFor="reg-state-province" className="block text-xs font-semibold text-slate-700 mb-1">State / Province *</label>
+                  <Input id="reg-state-province" required value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">City *</label>
-                  <Input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                  <label htmlFor="reg-city" className="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+                  <Input id="reg-city" required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Website (Optional)</label>
-                  <Input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://greenvalleyschool.edu" />
+                  <label htmlFor="reg-website" className="block text-xs font-semibold text-slate-700 mb-1">Website (Optional)</label>
+                  <Input id="reg-website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://greenvalleyschool.edu" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">School Logo URL (Optional)</label>
-                  <Input value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} placeholder="https://..." />
+                  <label htmlFor="reg-school-logo-url" className="block text-xs font-semibold text-slate-700 mb-1">School Logo URL (Optional)</label>
+                  <Input id="reg-school-logo-url" value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} placeholder="https://..." />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Student Capacity *</label>
-                  <Input type="number" min={10} required value={form.student_capacity} onChange={(e) => setForm({ ...form, student_capacity: Number(e.target.value) })} />
+                  <label htmlFor="reg-student-capacity" className="block text-xs font-semibold text-slate-700 mb-1">Student Capacity *</label>
+                  <Input id="reg-student-capacity" type="number" min={10} required value={form.student_capacity} onChange={(e) => setForm({ ...form, student_capacity: Number(e.target.value) })} />
                 </div>
               </div>
 
@@ -254,8 +254,8 @@ export function RegisterSchoolPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Administrator Password (min 8 characters) *</label>
-                <Input type="password" minLength={8} required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                <label htmlFor="reg-administrator-password" className="block text-xs font-semibold text-slate-700 mb-1">Administrator Password (min 8 characters) *</label>
+                <Input id="reg-administrator-password" type="password" minLength={8} required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
               </div>
 
               <Button type="submit" size="lg" className="w-full" disabled={submitting}>
